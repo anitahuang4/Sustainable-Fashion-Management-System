@@ -1,4 +1,8 @@
 target/
 .vscode/
 *.class
+.env
+*.env
+*.log
+.DS_Store
 src/main/resources/db.properties
