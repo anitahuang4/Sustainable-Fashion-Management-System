@@ -57,7 +57,7 @@ CREATE TABLE Listings (
 CREATE TABLE Orders (
     OrderID INT AUTO_INCREMENT PRIMARY KEY,
     BuyerID INT NOT NULL,
-    ListingID INT NOT NULL,
+    ListingID INT NOT NULL UNIQUE,
     OrderDate DATE NOT NULL,
     Status VARCHAR(20) NOT NULL,
 
