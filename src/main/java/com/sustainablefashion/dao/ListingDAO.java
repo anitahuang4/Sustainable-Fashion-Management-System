@@ -27,7 +27,7 @@ public class ListingDAO {
 
         try (
             Connection conn = DatabaseConnection.getConnection();
-            PreparedStatement pstmt = conn.prepareStatement(sql)
+            PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)
         ) {
             pstmt.setInt(1, listing.getItemID());
             pstmt.setInt(2, listing.getSellerID());
@@ -36,6 +36,13 @@ public class ListingDAO {
             pstmt.setString(5, listing.getStatus());
 
             pstmt.executeUpdate();
+
+            try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    listing.setListingID(generatedKeys.getInt(1));
+                }
+                
+            }
         }
     }
 
