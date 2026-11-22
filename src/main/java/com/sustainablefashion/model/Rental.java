@@ -62,7 +62,7 @@ public class Rental {
         return this.startDate;
     }
 
-    public void setStartDate(Date starDate) {
+    public void setStartDate(Date startDate) {
         this.startDate = startDate;
     }
 

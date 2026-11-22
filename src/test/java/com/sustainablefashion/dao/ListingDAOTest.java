@@ -110,7 +110,6 @@ public class ListingDAOTest {
 
         assertNotNull(savedListing);
         assertEquals(listing.getItemID(), savedListing.getItemID());
-        assertEquals(listing.getItemID(), savedListing.getItemID());
         assertEquals(listing.getSellerID(), savedListing.getSellerID());
         assertEquals(listing.getListingType(), savedListing.getListingType());
         assertEquals(listing.getPrice(), savedListing.getPrice());

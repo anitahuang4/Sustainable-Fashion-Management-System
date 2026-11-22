@@ -1,35 +1,24 @@
 package com.sustainablefashion;
 
-import com.sustainablefashion.database.DatabaseConnection;
+import com.sustainablefashion.controller.ListingController;
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-
-import java.sql.Connection;
 
 public class App extends Application {
 
     @Override
     public void start(Stage stage) {
-        String message;
+        ListingController listingController =
+                new ListingController();
 
-        try (Connection connection = DatabaseConnection.getConnection()) {
-            message = "Database connection successful!";
-            System.out.println(message);
-        } catch (Exception exception) {
-            message = "Database connection failed:\n"
-                    + exception.getMessage();
-            exception.printStackTrace();
-        }
+        Scene scene = new Scene(
+                listingController.getView(),
+                1000,
+                650
+        );
 
-        Label label = new Label(message);
-
-        StackPane root = new StackPane(label);
-        Scene scene = new Scene(root, 800, 600);
-
-        stage.setTitle("Sustainable Fashion");
+        stage.setTitle("Sustainable Fashion Management System");
         stage.setScene(scene);
         stage.show();
     }
