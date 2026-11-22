@@ -49,7 +49,8 @@ INSERT INTO ClothingItems (ItemID, CategoryID, Brand, Size, `Condition`) VALUES
 (12, 12, 'Brand L', 'S', 'Good'),
 (13, 13, 'Brand M', 'L', 'Excellent'),
 (14, 14, 'Brand N', 'M', 'Good'),
-(15, 15, 'Brand O', 'S', 'Excellent');
+(15, 15, 'Brand O', 'S', 'Excellent'),
+(16, 1, 'Test Brand', 'M', 'Excellent');
 
 -- Listings 1-15 are rental listings.
 -- Listings 16-30 are resale listings.
