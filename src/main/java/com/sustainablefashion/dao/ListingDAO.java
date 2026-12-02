@@ -22,7 +22,7 @@ public class ListingDAO {
     public void addListing(Listing listing) throws SQLException {
         String sql = """
                 INSERT INTO Listings (ItemID, SellerID, ListingType, Price, Status)
-                VALUES (?, ?, ?, ?, ?);
+                VALUES (?, ?, ?, ?, ?)
             """;
 
         try (
@@ -94,6 +94,7 @@ public class ListingDAO {
         String sql = """
             SELECT *
             FROM Listings
+            ORDER BY ListingID
         """;
 
         try (
