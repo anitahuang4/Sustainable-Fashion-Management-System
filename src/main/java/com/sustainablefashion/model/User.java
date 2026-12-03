@@ -5,7 +5,6 @@ public class User {
     private int userID;
     private String name;
     private String email;
-    private String role;
 
     public User() {
     }
@@ -13,13 +12,11 @@ public class User {
     public User(
             int userID,
             String name,
-            String email,
-            String role
+            String email
     ) {
         this.userID = userID;
         this.name = name;
         this.email = email;
-        this.role = role;
     }
 
     public int getUserID() {
@@ -46,21 +43,12 @@ public class User {
         this.email = email;
     }
 
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
-
     @Override
     public String toString() {
         return "User{" +
                 "userID=" + userID +
                 ", name='" + name + '\'' +
                 ", email='" + email + '\'' +
-                ", role='" + role + '\'' +
                 '}';
     }
 }

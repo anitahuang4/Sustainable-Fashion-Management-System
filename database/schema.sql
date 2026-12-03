@@ -4,11 +4,7 @@ USE sustainable_fashion;
 CREATE TABLE Users (
     UserID INT AUTO_INCREMENT PRIMARY KEY,
     Name VARCHAR(100) NOT NULL,
-    Email VARCHAR(150) NOT NULL UNIQUE,
-    Role VARCHAR(20) NOT NULL,
-
-    CONSTRAINT chk_user_role
-        CHECK (Role IN ('CUSTOMER', 'SELLER', 'RENTER', 'ADMIN'))
+    Email VARCHAR(150) NOT NULL UNIQUE
 );
 
 CREATE TABLE Categories (

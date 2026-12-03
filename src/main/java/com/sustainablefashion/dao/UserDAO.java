@@ -21,8 +21,8 @@ public class UserDAO {
      */
     public void addUser(User user) throws SQLException {
         String sql = """
-            INSERT INTO Users (Name, Email, Role)
-            VALUES (?, ?, ?)
+            INSERT INTO Users (Name, Email)
+            VALUES (?, ?)
         """;
 
         try (
@@ -31,7 +31,6 @@ public class UserDAO {
         ) {
             pstmt.setString(1, user.getName());
             pstmt.setString(2, user.getEmail());
-            pstmt.setString(3, user.getRole());
             pstmt.executeUpdate();
 
             try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
@@ -51,7 +50,7 @@ public class UserDAO {
      */
     public User getUserByID(int userID) throws SQLException {
         String sql = """
-            SELECT UserID, Name, Email, Role
+            SELECT UserID, Name, Email
             FROM Users
             WHERE UserID = ?
         """;
@@ -81,7 +80,7 @@ public class UserDAO {
      */
     public User getUserByEmail(String email) throws SQLException {
         String sql = """
-            SELECT UserID, Name, Email, Role
+            SELECT UserID, Name, Email
             FROM Users
             WHERE Email = ?
         """;
@@ -110,7 +109,7 @@ public class UserDAO {
      */
     public List<User> getAllUsers() throws SQLException {
         String sql = """
-            SELECT UserID, Name, Email, Role
+            SELECT UserID, Name, Email
             FROM Users
             ORDER BY UserID
         """;
@@ -173,7 +172,7 @@ public class UserDAO {
     public void updateUser(User user) throws SQLException {
         String sql = """
             UPDATE Users
-            SET Name = ?, Email = ?, Role = ?
+            SET Name = ?, Email = ?
             WHERE UserID = ?
         """;
 
@@ -183,7 +182,6 @@ public class UserDAO {
         ) {
             pstmt.setString(1, user.getName());
             pstmt.setString(2, user.getEmail());
-            pstmt.setString(3, user.getRole());
             pstmt.setInt(4, user.getUserID());
             pstmt.executeUpdate();
         }
@@ -214,8 +212,7 @@ public class UserDAO {
         return new User(
                 rs.getInt("UserID"),
                 rs.getString("Name"),
-                rs.getString("Email"),
-                rs.getString("Role")
+                rs.getString("Email")
         );
     }
 }

@@ -1,21 +1,21 @@
 USE sustainable_fashion;
 
-INSERT INTO Users (UserID, Name, Email, Role) VALUES
-(1, 'User One', 'user1@example.com', 'CUSTOMER'),
-(2, 'User Two', 'user2@example.com', 'CUSTOMER'),
-(3, 'User Three', 'user3@example.com', 'CUSTOMER'),
-(4, 'User Four', 'user4@example.com', 'CUSTOMER'),
-(5, 'User Five', 'user5@example.com', 'CUSTOMER'),
-(6, 'User Six', 'user6@example.com', 'SELLER'),
-(7, 'User Seven', 'user7@example.com', 'SELLER'),
-(8, 'User Eight', 'user8@example.com', 'SELLER'),
-(9, 'User Nine', 'user9@example.com', 'SELLER'),
-(10, 'User Ten', 'user10@example.com', 'SELLER'),
-(11, 'User Eleven', 'user11@example.com', 'RENTER'),
-(12, 'User Twelve', 'user12@example.com', 'RENTER'),
-(13, 'User Thirteen', 'user13@example.com', 'RENTER'),
-(14, 'User Fourteen', 'user14@example.com', 'ADMIN'),
-(15, 'User Fifteen', 'user15@example.com', 'CUSTOMER');
+INSERT INTO Users (UserID, Name, Email) VALUES
+(1, 'User One', 'user1@example.com'),
+(2, 'User Two', 'user2@example.com'),
+(3, 'User Three', 'user3@example.com'),
+(4, 'User Four', 'user4@example.com'),
+(5, 'User Five', 'user5@example.com'),
+(6, 'User Six', 'user6@example.com'),
+(7, 'User Seven', 'user7@example.com'),
+(8, 'User Eight', 'user8@example.com'),
+(9, 'User Nine', 'user9@example.com'),
+(10, 'User Ten', 'user10@example.com'),
+(11, 'User Eleven', 'user11@example.com'),
+(12, 'User Twelve', 'user12@example.com'),
+(13, 'User Thirteen', 'user13@example.com'),
+(14, 'User Fourteen', 'user14@example.com'),
+(15, 'User Fifteen', 'user15@example.com');
 
 INSERT INTO Categories (CategoryID, CategoryName) VALUES
 (1, 'Dresses'),
