@@ -124,13 +124,6 @@ public class UserService {
         if (isBlank(user.getEmail())) {
             throw new IllegalArgumentException("Email is required.");
         }
-
-        if (!"CUSTOMER".equals(user.getRole())
-                && !"SELLER".equals(user.getRole())
-                && !"RENTER".equals(user.getRole())
-                && !"ADMIN".equals(user.getRole())) {
-            throw new IllegalArgumentException("Invalid user role.");
-        }
     }
 
     private void trimTextFields(User user) {

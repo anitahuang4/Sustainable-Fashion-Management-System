@@ -77,6 +77,27 @@ public class ListingService {
     }
 
     /**
+     * Retrieves all listings with a specific status.
+     *
+     * @param status the status of the listings to retrieve
+     * @return list of listings with the specified status
+     * @throws SQLException if a database error occurs
+     */
+    public List<Listing> getListingsByStatus(String status) throws SQLException {
+        return listingDAO.getListingsByStatus(status);
+    }
+
+    /**
+     * Retrieves all available listings.
+     *
+     * @return list of available listings
+     * @throws SQLException if a database error occurs
+     */
+    public List<Listing> getAvailableListings() throws SQLException {
+        return listingDAO.getListingsByStatus("AVAILABLE");
+    }
+
+    /**
      * Updates an existing listing after validating the proposed changes.
      *
      * @param listing the listing containing the updated information
