@@ -1,15 +1,23 @@
 package com.sustainablefashion;
 
+import com.sustainablefashion.controller.BrowseListingsController;
 import com.sustainablefashion.controller.ListingController;
 import com.sustainablefashion.controller.OrderController;
 import com.sustainablefashion.controller.RentalController;
 import com.sustainablefashion.controller.ReturnController;
+import com.sustainablefashion.controller.BrowseListingsController;
+import com.sustainablefashion.controller.LoginController;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.stage.Stage;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 
 /**
  * Main JavaFX application for the Sustainable Fashion system.
@@ -26,6 +34,9 @@ public class App extends Application {
         ListingController listingController =
                 new ListingController();
 
+        BrowseListingsController browseListingsController =
+                new BrowseListingsController();
+
         OrderController orderController =
                 new OrderController();
 
@@ -35,9 +46,17 @@ public class App extends Application {
         ReturnController returnController =
                 new ReturnController();
 
+        LoginController loginController =
+                new LoginController();
+
         Tab listingsTab = new Tab(
                 "Listings",
                 listingController.getView()
+        );
+
+        Tab browseListingsTab = new Tab(
+                "Browse",
+                browseListingsController.getView()
         );
 
         Tab ordersTab = new Tab(
@@ -57,18 +76,39 @@ public class App extends Application {
 
         // Prevents users from closing the application tabs.
         listingsTab.setClosable(false);
+        browseListingsTab.setClosable(false);
         ordersTab.setClosable(false);
         rentalsTab.setClosable(false);
         returnsTab.setClosable(false);
 
         TabPane tabPane = new TabPane(
                 listingsTab,
+                browseListingsTab,
                 ordersTab,
                 rentalsTab,
                 returnsTab
         );
+        Button loginButton = new Button("Login");
+        
+        HBox topBar = new HBox(loginButton);
+        topBar.setAlignment(Pos.CENTER_RIGHT);
+        topBar.setPadding(new Insets(10));
 
-        Scene scene = new Scene(tabPane, 1100, 700);
+        BorderPane root = new BorderPane();
+        root.setTop(topBar);
+        root.setCenter(tabPane);
+
+        loginButton.setOnAction(event -> {
+                if ("Login".equals(loginButton.getText())) {
+                        root.setCenter(loginController.getView());
+                        loginButton.setText("Back");
+                } else {
+                        root.setCenter(tabPane);
+                        loginButton.setText("Login");
+                }
+        });
+
+        Scene scene = new Scene(root, 1100, 700);
 
         stage.setTitle(
                 "Sustainable Fashion Management System"

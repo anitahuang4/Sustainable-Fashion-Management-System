@@ -159,6 +159,47 @@ public class ListingDAO {
     }
 
     /**
+     * Retrieves all listings with a specific status.
+     *
+     * @param status the status of the listings to retrieve
+     * @return list of Listing objects with the specified status,
+     *         or an empty list if no listings are found
+     * @throws SQLException if a database error occurs
+     */
+    public List<Listing> getListingsByStatus(String status) throws SQLException {
+        String sql = """
+            SELECT *
+            FROM Listings
+            WHERE Status = ?
+            ORDER BY ListingID
+            """;
+
+        try (
+            Connection conn = DatabaseConnection.getConnection();
+            PreparedStatement pstmt = conn.prepareStatement(sql)
+        ) {
+            pstmt.setString(1, status);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                List<Listing> listings = new ArrayList<>();
+
+                while (rs.next()) {
+                    listings.add(new Listing(
+                        rs.getInt("ListingID"),
+                        rs.getInt("ItemID"),
+                        rs.getInt("SellerID"),
+                        rs.getString("ListingType"),
+                        rs.getBigDecimal("Price"),
+                        rs.getString("Status")
+                    ));
+                }
+
+                return listings;
+            }
+        }
+    }
+
+    /**
      * Retrieves an active listing associated with a specific item.
      * 
      * @param itemID the ID of the item that is being listed
