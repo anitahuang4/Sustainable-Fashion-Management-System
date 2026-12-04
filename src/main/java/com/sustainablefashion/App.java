@@ -5,7 +5,8 @@ import com.sustainablefashion.controller.ListingController;
 import com.sustainablefashion.controller.OrderController;
 import com.sustainablefashion.controller.RentalController;
 import com.sustainablefashion.controller.ReturnController;
-import com.sustainablefashion.controller.BrowseListingsController;
+import com.sustainablefashion.model.User;
+import com.sustainablefashion.session.UserSession;
 import com.sustainablefashion.controller.LoginController;
 
 import javafx.application.Application;
@@ -18,6 +19,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.control.Label;
 
 /**
  * Main JavaFX application for the Sustainable Fashion system.
@@ -45,9 +47,6 @@ public class App extends Application {
 
         ReturnController returnController =
                 new ReturnController();
-
-        LoginController loginController =
-                new LoginController();
 
         Tab listingsTab = new Tab(
                 "Listings",
@@ -88,9 +87,11 @@ public class App extends Application {
                 rentalsTab,
                 returnsTab
         );
+
+        Label userLabel = new Label();
         Button loginButton = new Button("Login");
         
-        HBox topBar = new HBox(loginButton);
+        HBox topBar = new HBox(10, userLabel, loginButton);
         topBar.setAlignment(Pos.CENTER_RIGHT);
         topBar.setPadding(new Insets(10));
 
@@ -100,11 +101,27 @@ public class App extends Application {
 
         loginButton.setOnAction(event -> {
                 if ("Login".equals(loginButton.getText())) {
+
+                        LoginController loginController =
+                                new LoginController(() -> {
+                                        User currentUser = UserSession.getCurrentUser();
+                                
+                                        userLabel.setText(currentUser.getEmail());
+                                        loginButton.setText("Logout");
+                                        root.setCenter(tabPane);
+                                });
                         root.setCenter(loginController.getView());
                         loginButton.setText("Back");
-                } else {
+
+                } else if ("Back".equals(loginButton.getText())) {
                         root.setCenter(tabPane);
                         loginButton.setText("Login");
+                } else if ("Logout".equals(loginButton.getText())) {
+                        UserSession.logout();
+
+                        userLabel.setText("");
+                        loginButton.setText("Login");
+                        root.setCenter(tabPane);
                 }
         });
 
