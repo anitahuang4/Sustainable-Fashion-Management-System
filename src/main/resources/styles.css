@@ -1,0 +1,126 @@
+.root {
+    -fx-font-family: "System";
+    -fx-background-color: #f5f7f6;
+}
+
+/* Main tab navigation */
+.tab-pane {
+    -fx-background-color: #f5f7f6;
+}
+
+.tab-pane .tab-header-area {
+    -fx-padding: 10 15 0 15;
+    -fx-background-color: #214d3b;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #d9e7df;
+    -fx-padding: 10 18 10 18;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #ffffff;
+}
+
+.tab-pane .tab-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #214d3b;
+}
+
+/* Page titles */
+.label {
+    -fx-text-fill: #263b32;
+}
+
+.page-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #214d3b;
+}
+
+/* Input fields */
+.text-field,
+.combo-box,
+.date-picker {
+    -fx-pref-height: 34px;
+    -fx-background-color: white;
+    -fx-border-color: #b9c9c0;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 5px 8px;
+}
+
+.text-field:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-border-color: #3b805d;
+    -fx-border-width: 2px;
+}
+
+/* Buttons */
+.button {
+    -fx-background-color: #347957;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #286344;
+}
+
+.button:pressed {
+    -fx-background-color: #1f4e35;
+}
+
+/* Tables */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #c7d5cd;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #d9e7df;
+}
+
+.table-view .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: #c0d0c6;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #214d3b;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #b9d8c5;
+    -fx-text-fill: #1d3829;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #edf5ef;
+}
+
+/* Scroll areas and forms */
+.scroll-pane {
+    -fx-background-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.grid-pane {
+    -fx-background-color: transparent;
+}
+
+.h-box,
+.v-box {
+    -fx-background-color: transparent;
+}

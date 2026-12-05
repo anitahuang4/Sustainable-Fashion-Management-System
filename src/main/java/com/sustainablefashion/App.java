@@ -21,6 +21,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
@@ -36,7 +37,6 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
 
-        // Creates the controllers for each application feature.
         ListingController listingController =
                 new ListingController();
 
@@ -58,49 +58,42 @@ public class App extends Application {
         PaymentController paymentController =
                 new PaymentController();
 
-        // Creates the Listings tab.
         Tab listingsTab = new Tab(
                 "Listings",
                 listingController.getView()
         );
 
-        // Creates the Browse tab.
         Tab browseListingsTab = new Tab(
                 "Browse",
                 browseListingsController.getView()
         );
 
-        // Creates the Orders tab.
         Tab ordersTab = new Tab(
                 "Orders",
                 orderController.getView()
         );
 
-        // Creates the Rentals tab.
         Tab rentalsTab = new Tab(
                 "Rentals",
                 rentalController.getView()
         );
 
-        // Creates the Returns tab.
         Tab returnsTab = new Tab(
                 "Returns",
                 returnController.getView()
         );
 
-        // Creates the Reviews tab.
         Tab reviewsTab = new Tab(
                 "Reviews",
                 reviewController.getView()
         );
 
-        // Creates the Payments tab.
         Tab paymentsTab = new Tab(
                 "Payments",
                 paymentController.getView()
         );
 
-        // Prevents users from closing the application tabs.
+        // Prevents users from closing application tabs.
         listingsTab.setClosable(false);
         browseListingsTab.setClosable(false);
         ordersTab.setClosable(false);
@@ -109,7 +102,6 @@ public class App extends Application {
         reviewsTab.setClosable(false);
         paymentsTab.setClosable(false);
 
-        // Adds all application tabs to the tab pane.
         TabPane tabPane = new TabPane(
                 listingsTab,
                 browseListingsTab,
@@ -120,36 +112,43 @@ public class App extends Application {
                 paymentsTab
         );
 
-        // Displays the current user's email after login.
+        Label applicationTitle =
+                new Label("Sustainable Fashion Management System");
+        applicationTitle.getStyleClass().add("application-title");
+
         Label userLabel = new Label();
 
-        // Button used to open the login screen or log out.
         Button loginButton = new Button("Login");
 
-        // Creates the top navigation bar.
         HBox topBar = new HBox(
-                10,
+                15,
+                applicationTitle,
                 userLabel,
                 loginButton
         );
 
         topBar.setAlignment(Pos.CENTER_RIGHT);
-        topBar.setPadding(new Insets(10));
+        topBar.setPadding(new Insets(12, 18, 12, 18));
+        topBar.setStyle(
+                "-fx-background-color: #214d3b;"
+        );
 
-        // Creates the main application layout.
+        applicationTitle.setStyle(
+                "-fx-font-size: 18px;"
+                        + "-fx-font-weight: bold;"
+                        + "-fx-text-fill: white;"
+        );
+
+        userLabel.setStyle(
+                "-fx-text-fill: white;"
+        );
+
         BorderPane root = new BorderPane();
         root.setTop(topBar);
         root.setCenter(tabPane);
 
-        /*
-         * Controls the Login, Back, and Logout actions.
-         *
-         * Since passwords are not being implemented, the login
-         * screen identifies the user by email address.
-         */
         loginButton.setOnAction(event -> {
 
-            // Opens the login screen.
             if ("Login".equals(loginButton.getText())) {
 
                 LoginController loginController =
@@ -171,13 +170,11 @@ public class App extends Application {
                 root.setCenter(loginController.getView());
                 loginButton.setText("Back");
 
-            // Returns from the login screen to the main application.
             } else if ("Back".equals(loginButton.getText())) {
 
                 root.setCenter(tabPane);
                 loginButton.setText("Login");
 
-            // Logs out the current user.
             } else if ("Logout".equals(loginButton.getText())) {
 
                 UserSession.logout();
@@ -188,8 +185,14 @@ public class App extends Application {
             }
         });
 
-        // Creates the application scene.
-        Scene scene = new Scene(root, 1100, 700);
+        Scene scene = new Scene(root, 1150, 750);
+
+        // Loads the global JavaFX stylesheet.
+        scene.getStylesheets().add(
+                getClass()
+                        .getResource("/styles.css")
+                        .toExternalForm()
+        );
 
         stage.setTitle(
                 "Sustainable Fashion Management System"
@@ -202,7 +205,7 @@ public class App extends Application {
     /**
      * Starts the JavaFX application.
      *
-     * @param args command-line arguments
+     * @param args application arguments
      */
     public static void main(String[] args) {
         launch(args);
