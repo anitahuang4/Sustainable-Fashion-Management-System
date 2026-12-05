@@ -182,7 +182,7 @@ public class UserDAO {
         ) {
             pstmt.setString(1, user.getName());
             pstmt.setString(2, user.getEmail());
-            pstmt.setInt(4, user.getUserID());
+            pstmt.setInt(3, user.getUserID());
             pstmt.executeUpdate();
         }
     }
