@@ -1,48 +1,38 @@
 # Sustainable Fashion Management System
 
-A JavaFX desktop application connected to a MySQL database using JDBC.
+A JavaFX desktop application for managing sustainable clothing resale and rental transactions. The system allows users to browse listings, create orders, manage rentals, process returns, submit reviews, and record payments.
 
 ## Technologies
 
-- Java
-- JavaFX
+- Java 21
+- JavaFX 21.0.9
 - MySQL
 - JDBC
 - Maven
+- JUnit 5
+- VS Code
 
-## Project Setup
+## Project Structure
 
-### Prerequisites
-
-Make sure the following are installed:
-
-- Java 21
-- Maven
-
-Verify your installations:
-
-```bash
-java -version
-mvn -version
-```
-
-### Clone the Repository
-
-```bash
-git clone https://github.com/anitahuang4/Sustainable-Fashion-Management-System.git
-cd Sustainable-Fashion-Management-System
-```
-
-### Build the Project
-
-```bash
-mvn clean compile
-```
-
-Maven will automatically install the required project dependencies.
-
-### Run the Application
-
-```bash
-mvn javafx:run
-```
+```text
+Sustainable-Fashion-Management-System/
+├── database/
+│   ├── create_schema.sql
+│   └── initialize_data.sql
+├── src/
+│   ├── main/
+│   │   ├── java/com/sustainablefashion/
+│   │   │   ├── controller/
+│   │   │   ├── dao/
+│   │   │   ├── database/
+│   │   │   ├── model/
+│   │   │   ├── service/
+│   │   │   ├── session/
+│   │   │   └── App.java
+│   │   └── resources/
+│   │       ├── db.properties.example
+│   │       └── styles.css
+│   └── test/
+│       └── java/com/sustainablefashion/
+├── pom.xml
+└── README.md
