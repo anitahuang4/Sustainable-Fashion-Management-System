@@ -21,7 +21,6 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
@@ -29,13 +28,136 @@ import javafx.stage.Stage;
  */
 public class App extends Application {
 
+    private BorderPane root;
+    private HBox topBar;
+    private Label userLabel;
+    private Button loginButton;
+
     /**
-     * Creates the application window and navigation tabs.
+     * Creates the application window.
      *
      * @param stage the main JavaFX window
      */
     @Override
     public void start(Stage stage) {
+
+        root = new BorderPane();
+
+        // Creates the top bar but keeps it hidden until login.
+        createTopBar();
+        root.setTop(null);
+
+        // Displays the login screen first.
+        showLoginScreen();
+
+        Scene scene = new Scene(root, 1150, 750);
+
+        if (getClass().getResource("/styles.css") != null) {
+            scene.getStylesheets().add(
+                    getClass()
+                            .getResource("/styles.css")
+                            .toExternalForm()
+            );
+        }
+
+        stage.setTitle(
+                "Sustainable Fashion Management System"
+        );
+
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    /**
+     * Creates the top navigation bar used after login.
+     */
+    private void createTopBar() {
+        Label applicationTitle =
+                new Label("Sustainable Fashion Management System");
+
+        applicationTitle.setStyle(
+                "-fx-font-size: 18px;"
+                        + "-fx-font-weight: bold;"
+                        + "-fx-text-fill: white;"
+        );
+
+        userLabel = new Label();
+
+        userLabel.setStyle(
+                "-fx-text-fill: white;"
+        );
+
+        loginButton = new Button("Login");
+
+        topBar = new HBox(
+                15,
+                applicationTitle,
+                userLabel,
+                loginButton
+        );
+
+        topBar.setAlignment(Pos.CENTER_RIGHT);
+        topBar.setPadding(new Insets(12, 18, 12, 18));
+        topBar.setStyle(
+                "-fx-background-color: #214d3b;"
+        );
+
+        loginButton.setOnAction(event -> {
+            if ("Logout".equals(loginButton.getText())) {
+                logout();
+            }
+        });
+    }
+
+    /**
+     * Displays the login page.
+     */
+    private void showLoginScreen() {
+        LoginController loginController =
+                new LoginController(this::handleLoginSuccess);
+
+        // Hides the top bar while the user is logging in.
+        root.setTop(null);
+
+        root.setCenter(loginController.getView());
+        loginButton.setText("Login");
+    }
+
+    /**
+     * Displays the application tabs after a successful login.
+     */
+    private void handleLoginSuccess() {
+        User currentUser =
+                UserSession.getCurrentUser();
+
+        if (currentUser != null) {
+            userLabel.setText(
+                    "Logged in as: " + currentUser.getEmail()
+            );
+        }
+
+        // Shows the top bar after login.
+        root.setTop(topBar);
+
+        loginButton.setText("Logout");
+        root.setCenter(createTabPane());
+    }
+
+    /**
+     * Logs out the current user and returns to the login screen.
+     */
+    private void logout() {
+        UserSession.logout();
+        userLabel.setText("");
+        showLoginScreen();
+    }
+
+    /**
+     * Creates all application tabs.
+     *
+     * @return the application tab pane
+     */
+    private TabPane createTabPane() {
 
         ListingController listingController =
                 new ListingController();
@@ -93,7 +215,7 @@ public class App extends Application {
                 paymentController.getView()
         );
 
-        // Prevents users from closing application tabs.
+        // Prevents users from closing the application tabs.
         listingsTab.setClosable(false);
         browseListingsTab.setClosable(false);
         ordersTab.setClosable(false);
@@ -102,7 +224,7 @@ public class App extends Application {
         reviewsTab.setClosable(false);
         paymentsTab.setClosable(false);
 
-        TabPane tabPane = new TabPane(
+        return new TabPane(
                 listingsTab,
                 browseListingsTab,
                 ordersTab,
@@ -111,95 +233,6 @@ public class App extends Application {
                 reviewsTab,
                 paymentsTab
         );
-
-        Label applicationTitle =
-                new Label("Sustainable Fashion Management System");
-        applicationTitle.getStyleClass().add("application-title");
-
-        Label userLabel = new Label();
-
-        Button loginButton = new Button("Login");
-
-        HBox topBar = new HBox(
-                15,
-                applicationTitle,
-                userLabel,
-                loginButton
-        );
-
-        topBar.setAlignment(Pos.CENTER_RIGHT);
-        topBar.setPadding(new Insets(12, 18, 12, 18));
-        topBar.setStyle(
-                "-fx-background-color: #214d3b;"
-        );
-
-        applicationTitle.setStyle(
-                "-fx-font-size: 18px;"
-                        + "-fx-font-weight: bold;"
-                        + "-fx-text-fill: white;"
-        );
-
-        userLabel.setStyle(
-                "-fx-text-fill: white;"
-        );
-
-        BorderPane root = new BorderPane();
-        root.setTop(topBar);
-        root.setCenter(tabPane);
-
-        loginButton.setOnAction(event -> {
-
-            if ("Login".equals(loginButton.getText())) {
-
-                LoginController loginController =
-                        new LoginController(() -> {
-
-                            User currentUser =
-                                    UserSession.getCurrentUser();
-
-                            if (currentUser != null) {
-                                userLabel.setText(
-                                        currentUser.getEmail()
-                                );
-                            }
-
-                            loginButton.setText("Logout");
-                            root.setCenter(tabPane);
-                        });
-
-                root.setCenter(loginController.getView());
-                loginButton.setText("Back");
-
-            } else if ("Back".equals(loginButton.getText())) {
-
-                root.setCenter(tabPane);
-                loginButton.setText("Login");
-
-            } else if ("Logout".equals(loginButton.getText())) {
-
-                UserSession.logout();
-
-                userLabel.setText("");
-                loginButton.setText("Login");
-                root.setCenter(tabPane);
-            }
-        });
-
-        Scene scene = new Scene(root, 1150, 750);
-
-        // Loads the global JavaFX stylesheet.
-        scene.getStylesheets().add(
-                getClass()
-                        .getResource("/styles.css")
-                        .toExternalForm()
-        );
-
-        stage.setTitle(
-                "Sustainable Fashion Management System"
-        );
-
-        stage.setScene(scene);
-        stage.show();
     }
 
     /**
