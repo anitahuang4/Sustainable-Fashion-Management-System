@@ -60,7 +60,7 @@ public class BrowseListingsController {
         return root;
     }
 
-    private void loadListings() {
+    public void loadListings() {
         try {
             List<Listing> listings =
                     listingService.getAvailableListings();
