@@ -190,6 +190,12 @@ public class App extends Application {
                 browseListingsController.getView()
         );
 
+        browseListingsTab.setOnSelectionChanged(event -> {
+                if (browseListingsTab.isSelected()) {
+                        browseListingsController.loadListings();
+                }
+        });
+
         Tab ordersTab = new Tab(
                 "Orders",
                 orderController.getView()

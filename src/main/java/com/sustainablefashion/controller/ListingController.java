@@ -2,6 +2,12 @@ package com.sustainablefashion.controller;
 
 import com.sustainablefashion.model.Listing;
 import com.sustainablefashion.service.ListingService;
+import com.sustainablefashion.model.Category;
+import com.sustainablefashion.service.CategoryService;
+import com.sustainablefashion.model.ClothingItem;
+import com.sustainablefashion.service.ClothingItemService;
+import com.sustainablefashion.model.User;
+import com.sustainablefashion.session.UserSession;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -21,27 +27,82 @@ import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import javafx.util.StringConverter;
 
 public class ListingController {
 
     private final ListingService listingService;
+    private final CategoryService categoryService;
+    private final ClothingItemService clothingItemService;
     private final TableView<Listing> listingTable;
 
     private final TextField itemIDField;
     private final TextField sellerIDField;
     private final ComboBox<String> listingTypeBox;
     private final TextField priceField;
-    private final TextField statusField;
+    private final ComboBox<String> statusBox;
+
+    private final TextField brandField;
+    private final ComboBox<Category> categoryBox;
+    private final ComboBox<String> sizeBox;
+    private final ComboBox<String> conditionBox;
+    private final ComboBox<String> createListingTypeBox;
+    private final TextField createPriceField;
 
     public ListingController() {
         listingService = new ListingService();
+        categoryService = new CategoryService();
+        clothingItemService = new ClothingItemService();
         listingTable = new TableView<>();
 
         itemIDField = new TextField();
         sellerIDField = new TextField();
+        itemIDField.setEditable(false);
+        sellerIDField.setEditable(false);
         listingTypeBox = new ComboBox<>();
         priceField = new TextField();
-        statusField = new TextField("AVAILABLE");
+        statusBox = new ComboBox<>();
+
+        statusBox.getItems().addAll(
+                "AVAILABLE",
+                "RENTED",
+                "SOLD",
+                "INACTIVE"
+        );
+
+        statusBox.setValue("AVAILABLE");
+
+        brandField = new TextField();
+        categoryBox = new ComboBox<>();
+        categoryBox.setConverter(new StringConverter<Category>() {
+            @Override
+            public String toString(Category category) {
+                if (category == null) {
+                    return "";
+                }
+
+                return category.getCategoryName();
+            }
+
+            @Override
+            public Category fromString(String string) {
+                return null;
+            }
+        });
+
+        sizeBox = new ComboBox<>();
+        conditionBox = new ComboBox<>();
+        createListingTypeBox = new ComboBox<>();
+        createPriceField = new TextField();
+        createListingTypeBox.getItems().addAll("SALE", "RENTAL");
+        createListingTypeBox.setValue("SALE");
+        sizeBox.getItems().addAll(
+            "XS", "S", "M", "L", "XL"
+        );
+
+        conditionBox.getItems().addAll(
+            "Excellent", "Good", "Fair"
+        );
 
         configureTable();
     }
@@ -53,14 +114,23 @@ public class ListingController {
         Label title = new Label("Sustainable Fashion Listings");
         title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold;");
 
-        VBox topSection = new VBox(10, title, createInputForm());
+        VBox topSection = new VBox(
+                15,
+                title,
+                createListingSection()
+        );
+
         root.setTop(topSection);
 
         root.setCenter(listingTable);
         BorderPane.setMargin(listingTable, new Insets(15, 0, 15, 0));
 
-        root.setBottom(createButtonSection());
+        VBox editSection = createEditSection();
+        BorderPane.setMargin(editSection, new Insets(10, 0, 0, 0));
 
+        root.setBottom(editSection);
+
+        loadCategories();
         loadListings();
 
         return root;
@@ -119,7 +189,7 @@ public class ListingController {
                 });
     }
 
-    private GridPane createInputForm() {
+    private GridPane createEditForm() {
         GridPane form = new GridPane();
         form.setHgap(10);
         form.setVgap(10);
@@ -140,19 +210,70 @@ public class ListingController {
         form.add(priceField, 3, 1);
 
         form.add(new Label("Status:"), 0, 2);
-        form.add(statusField, 1, 2);
+        form.add(statusBox, 1, 2);
+
+        return form;
+    }
+
+    private VBox createEditSection() {
+        Label heading = new Label("Edit Selected Listing");
+
+        return new VBox(
+                10,
+                heading,
+                createEditForm(),
+                createButtonSection()
+        );
+        
+    }
+
+    private VBox createListingSection() {
+        Label heading = new Label("Create New Listing");
+        heading.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+
+        Button addButton = new Button("Add Listing");
+        addButton.setOnAction(event -> addListing());
+
+        return new VBox(
+                10,
+                heading,
+                createListingForm(),
+                addButton
+        );
+    }
+
+    private GridPane createListingForm() {
+        GridPane form = new GridPane();
+        form.setHgap(10);
+        form.setVgap(10);
+
+        form.add(new Label("Brand:"), 0, 0);
+        form.add(brandField, 1, 0);
+
+        form.add(new Label("Category:"), 2, 0);
+        form.add(categoryBox, 3, 0);
+
+        form.add(new Label("Size:"), 0, 1);
+        form.add(sizeBox, 1, 1);
+
+        form.add(new Label("Condition:"), 2, 1);
+        form.add(conditionBox, 3, 1);
+
+        form.add(new Label("Listing Type:"), 0, 2);
+        form.add(createListingTypeBox, 1, 2);
+
+        form.add(new Label("Price:"), 2, 2);
+        form.add(createPriceField, 3, 2);
 
         return form;
     }
 
     private HBox createButtonSection() {
-        Button addButton = new Button("Add Listing");
         Button updateButton = new Button("Update Listing");
         Button deleteButton = new Button("Delete Listing");
         Button refreshButton = new Button("Refresh");
         Button clearButton = new Button("Clear");
 
-        addButton.setOnAction(event -> addListing());
         updateButton.setOnAction(event -> updateListing());
         deleteButton.setOnAction(event -> deleteListing());
         refreshButton.setOnAction(event -> loadListings());
@@ -160,7 +281,6 @@ public class ListingController {
 
         HBox buttons = new HBox(
                 10,
-                addButton,
                 updateButton,
                 deleteButton,
                 refreshButton,
@@ -184,17 +304,57 @@ public class ListingController {
 
     private void addListing() {
         try {
-            Listing listing = readListingFromFields(0);
+            Category category = categoryBox.getValue();
 
+            if (category == null) {
+                throw new IllegalArgumentException(
+                        "Select a category."
+                );
+            }
+            String brand = brandField.getText().trim();
+            String size = sizeBox.getValue();
+            String condition = conditionBox.getValue();
+
+            ClothingItem item = new ClothingItem(
+                0,
+                category.getCategoryID(),
+                brand,
+                size,
+                condition
+            );
+            clothingItemService.createClothingItem(item);
+            item.getItemID();
+
+            User currentUser = UserSession.getCurrentUser();
+
+            if (currentUser == null) {
+                throw new IllegalStateException(
+                        "You must be logged in to create a listing."
+                );
+            }
+            int sellerID = currentUser.getUserID();
+
+            String listingType = createListingTypeBox.getValue();
+
+            BigDecimal price = new BigDecimal(createPriceField.getText().trim());
+
+            Listing listing = new Listing(
+                    0,
+                    item.getItemID(),
+                    sellerID,
+                    listingType,
+                    price,
+                    "AVAILABLE"
+            );
             listingService.createListing(listing);
 
             showInformation("Listing added successfully.");
-            clearFields();
+            clearCreateFields();
             loadListings();
 
         } catch (NumberFormatException exception) {
             showError("Invalid input",
-                    "Item ID, Seller ID, and Price must be valid values.");
+                    "Price must be valid number.");
         } catch (IllegalArgumentException | SQLException exception) {
             showError("Could not add listing", exception.getMessage());
         }
@@ -269,10 +429,12 @@ public class ListingController {
         BigDecimal price =
                 new BigDecimal(priceField.getText().trim());
 
-        String status = statusField.getText().trim();
+        String status = statusBox.getValue();
 
-        if (status.isEmpty()) {
-            status = "AVAILABLE";
+        if (status == null) {
+            throw new IllegalArgumentException(
+                    "Select a listing status."
+            );
         }
 
         return new Listing(
@@ -285,12 +447,27 @@ public class ListingController {
         );
     }
 
+    private void loadCategories() {
+        try {
+            categoryBox.setItems(
+                    FXCollections.observableArrayList(
+                            categoryService.getAllCategories()
+                    )
+            );
+        } catch (SQLException exception) {
+            showError(
+                    "Could not load categories",
+                    exception.getMessage()
+            );
+        }
+    }
+
     private void populateFields(Listing listing) {
         itemIDField.setText(String.valueOf(listing.getItemID()));
         sellerIDField.setText(String.valueOf(listing.getSellerID()));
         listingTypeBox.setValue(listing.getListingType());
         priceField.setText(listing.getPrice().toString());
-        statusField.setText(listing.getStatus());
+        statusBox.setValue(listing.getStatus());
     }
 
     private void clearFields() {
@@ -299,7 +476,16 @@ public class ListingController {
         sellerIDField.clear();
         listingTypeBox.setValue("SALE");
         priceField.clear();
-        statusField.setText("AVAILABLE");
+        statusBox.setValue("AVAILABLE");
+    }
+
+    private void clearCreateFields() {
+        brandField.clear();
+        categoryBox.setValue(null);
+        sizeBox.setValue(null);
+        conditionBox.setValue(null);
+        createListingTypeBox.setValue("SALE");
+        createPriceField.clear();
     }
 
     private void showInformation(String message) {
