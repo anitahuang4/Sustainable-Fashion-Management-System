@@ -2,14 +2,17 @@ package com.sustainablefashion.service;
 
 import com.sustainablefashion.dao.ClothingItemDAO;
 import com.sustainablefashion.dao.ListingDAO;
+import com.sustainablefashion.dao.RentalDAO;
 import com.sustainablefashion.model.ClothingItem;
 import com.sustainablefashion.model.Listing;
+import com.sustainablefashion.model.Rental;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.sql.Date;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -23,8 +26,10 @@ public class ListingServiceTest {
     private ListingService listingService;
     private ListingDAO listingDAO;
     private ClothingItemDAO clothingItemDAO;
+    private RentalDAO rentalDAO;
     private Integer testListingID;
     private Integer testItemID;
+    private Integer testRentalID;
 
     /**
      * Creates the service and DAOs before each test.
@@ -34,8 +39,10 @@ public class ListingServiceTest {
         listingService = new ListingService();
         listingDAO = new ListingDAO();
         clothingItemDAO = new ClothingItemDAO();
+        rentalDAO = new RentalDAO();
         testListingID = null;
         testItemID = null;
+        testRentalID = null;
     }
 
     /**
@@ -43,6 +50,14 @@ public class ListingServiceTest {
      */
     @AfterEach
     void tearDown() throws SQLException {
+        if (testRentalID != null) {
+            Rental rental = rentalDAO.getRentalByID(testRentalID);
+
+            if (rental != null) {
+                rentalDAO.deleteRental(testRentalID);
+            }
+        }
+
         if (testListingID != null) {
             Listing listing = listingDAO.getListingByID(testListingID);
 
@@ -282,6 +297,42 @@ public class ListingServiceTest {
         assertThrows(
                 IllegalStateException.class,
                 () -> listingService.deleteListing(listing)
+        );
+    }
+
+    /**
+     * Tests that listings referenced by rental records cannot be deleted.
+     */
+    @Test
+    void deleteListingRejectsListingWithRentalRecord()
+            throws Exception {
+        createTemporaryItem();
+        Listing listing = createTemporaryListing(
+                "RENTAL", new BigDecimal("25.00"), "AVAILABLE"
+        );
+        testListingID = listing.getListingID();
+
+        Rental rental = new Rental(
+                0,
+                testListingID,
+                1,
+                Date.valueOf("2026-12-01"),
+                Date.valueOf("2026-12-05"),
+                "ACTIVE",
+                BigDecimal.ZERO
+        );
+        rentalDAO.addRental(rental);
+        testRentalID = rental.getRentalID();
+
+        IllegalStateException exception = assertThrows(
+                IllegalStateException.class,
+                () -> listingService.deleteListing(listing)
+        );
+
+        assertEquals(
+                "This listing cannot be deleted because it is associated "
+                        + "with an existing order, rental, or review.",
+                exception.getMessage()
         );
     }
 

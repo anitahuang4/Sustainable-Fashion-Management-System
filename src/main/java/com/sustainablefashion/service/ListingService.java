@@ -1,6 +1,7 @@
 package com.sustainablefashion.service;
 
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.List;
 
 import com.sustainablefashion.dao.ListingDAO;
@@ -131,7 +132,8 @@ public class ListingService {
      *
      * @param listing the listing to delete
      * @throws IllegalArgumentException if the listing does not exist
-     * @throws IllegalStateException if the listing has been sold or rented
+     * @throws IllegalStateException if the listing has been sold, rented, or
+     *                              referenced by another record
      * @throws SQLException if a database error occurs
      */
     public void deleteListing(Listing listing) throws SQLException {
@@ -146,7 +148,15 @@ public class ListingService {
             throw new IllegalStateException("This listing cannot be deleted as it has been rented or sold.");
         }
 
-        listingDAO.deleteListing(listing.getListingID());
+        try {
+            listingDAO.deleteListing(listing.getListingID());
+        } catch (SQLIntegrityConstraintViolationException exception) {
+            throw new IllegalStateException(
+                    "This listing cannot be deleted because it is associated "
+                            + "with an existing order, rental, or review.",
+                    exception
+            );
+        }
     }
 
 }
