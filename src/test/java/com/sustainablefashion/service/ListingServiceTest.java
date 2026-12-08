@@ -1,11 +1,12 @@
 package com.sustainablefashion.service;
 
+import com.sustainablefashion.dao.ClothingItemDAO;
 import com.sustainablefashion.dao.ListingDAO;
+import com.sustainablefashion.model.ClothingItem;
 import com.sustainablefashion.model.Listing;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -14,19 +15,32 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Tests the business rules provided by ListingService.
+ */
 public class ListingServiceTest {
 
     private ListingService listingService;
     private ListingDAO listingDAO;
+    private ClothingItemDAO clothingItemDAO;
     private Integer testListingID;
+    private Integer testItemID;
 
+    /**
+     * Creates the service and DAOs before each test.
+     */
     @BeforeEach
     void setUp() {
         listingService = new ListingService();
         listingDAO = new ListingDAO();
+        clothingItemDAO = new ClothingItemDAO();
         testListingID = null;
+        testItemID = null;
     }
 
+    /**
+     * Deletes temporary listings before their related clothing items.
+     */
     @AfterEach
     void tearDown() throws SQLException {
         if (testListingID != null) {
@@ -34,6 +48,15 @@ public class ListingServiceTest {
 
             if (listing != null) {
                 listingDAO.deleteListing(testListingID);
+            }
+        }
+
+        if (testItemID != null) {
+            ClothingItem clothingItem =
+                    clothingItemDAO.getClothingItemByID(testItemID);
+
+            if (clothingItem != null) {
+                clothingItemDAO.deleteClothingItem(testItemID);
             }
         }
     }
@@ -109,19 +132,76 @@ public class ListingServiceTest {
     }
     
 
-    @Disabled("Requires temporary ClothingItem setup")
-    @Test 
-    void createListingRejectsItemWithActiveListing() {
+    /**
+     * Tests that an item cannot have two available listings.
+     */
+    @Test
+    void createListingRejectsItemWithActiveListing() throws Exception {
+        createTemporaryItem();
+
+        Listing existingListing = createTemporaryListing(
+                "RENTAL", new BigDecimal("25.00"), "AVAILABLE"
+        );
+        testListingID = existingListing.getListingID();
+
+        Listing secondListing = new Listing(
+                0,
+                testItemID,
+                6,
+                "SALE",
+                new BigDecimal("35.00"),
+                "AVAILABLE"
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> listingService.createListing(secondListing)
+        );
     }
 
-    @Disabled("Requires temporary ClothingItem setup")
-    @Test 
-    void createListingStatusBecomesAvailable() {
-    }  
-
-    @Disabled("Requires temporary test listing")
+    /**
+     * Tests that newly created listings receive AVAILABLE status.
+     */
     @Test
-    void updateListingUpdatesValidListing() {
+    void createListingStatusBecomesAvailable() throws Exception {
+        createTemporaryItem();
+
+        Listing listing = new Listing(
+                0,
+                testItemID,
+                6,
+                "SALE",
+                new BigDecimal("35.00"),
+                "SOLD"
+        );
+
+        listingService.createListing(listing);
+        testListingID = listing.getListingID();
+
+        assertEquals("AVAILABLE", listing.getStatus());
+        assertTrue(testListingID > 0);
+    }
+
+    /**
+     * Tests updating a valid listing.
+     */
+    @Test
+    void updateListingUpdatesValidListing() throws Exception {
+        createTemporaryItem();
+        Listing listing = createTemporaryListing(
+                "SALE", new BigDecimal("35.00"), "AVAILABLE"
+        );
+        testListingID = listing.getListingID();
+
+        listing.setPrice(new BigDecimal("45.00"));
+        listingService.updateListing(listing);
+
+        Listing updatedListing =
+                listingDAO.getListingByID(testListingID);
+
+        assertNotNull(updatedListing);
+        assertEquals(new BigDecimal("45.00"),
+                updatedListing.getPrice());
     }
 
     @Test
@@ -138,9 +218,23 @@ public class ListingServiceTest {
         assertThrows(IllegalArgumentException.class, () -> listingService.updateListing(listing));
     }
 
-    @Disabled("Requires temporary test listing")
-    @Test 
-    void updateListingRejectsInvalidPrice() {
+    /**
+     * Tests that an invalid price is rejected for an existing listing.
+     */
+    @Test
+    void updateListingRejectsInvalidPrice() throws Exception {
+        createTemporaryItem();
+        Listing listing = createTemporaryListing(
+                "SALE", new BigDecimal("35.00"), "AVAILABLE"
+        );
+        testListingID = listing.getListingID();
+
+        listing.setPrice(new BigDecimal("-10.00"));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> listingService.updateListing(listing)
+        );
     }
 
     @Test 
@@ -155,6 +249,83 @@ public class ListingServiceTest {
         );
 
         assertThrows(IllegalArgumentException.class, () -> listingService.deleteListing(listing));
+    }
+
+    /**
+     * Tests that sold listings cannot be deleted.
+     */
+    @Test
+    void deleteListingRejectsSoldListing() throws Exception {
+        createTemporaryItem();
+        Listing listing = createTemporaryListing(
+                "SALE", new BigDecimal("35.00"), "SOLD"
+        );
+        testListingID = listing.getListingID();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> listingService.deleteListing(listing)
+        );
+    }
+
+    /**
+     * Tests that rented listings cannot be deleted.
+     */
+    @Test
+    void deleteListingRejectsRentedListing() throws Exception {
+        createTemporaryItem();
+        Listing listing = createTemporaryListing(
+                "RENTAL", new BigDecimal("25.00"), "RENTED"
+        );
+        testListingID = listing.getListingID();
+
+        assertThrows(
+                IllegalStateException.class,
+                () -> listingService.deleteListing(listing)
+        );
+    }
+
+    /**
+     * Creates a temporary clothing item for a listing test.
+     */
+    private void createTemporaryItem() throws SQLException {
+        ClothingItem clothingItem = new ClothingItem(
+                0,
+                1,
+                "Temporary Brand " + System.nanoTime(),
+                "M",
+                "Good"
+        );
+
+        clothingItemDAO.addClothingItem(clothingItem);
+        testItemID = clothingItem.getItemID();
+    }
+
+    /**
+     * Creates a temporary listing for the current test item.
+     *
+     * @param listingType the listing type
+     * @param price the listing price
+     * @param status the listing status
+     * @return the inserted temporary listing
+     * @throws SQLException if the listing cannot be inserted
+     */
+    private Listing createTemporaryListing(
+            String listingType,
+            BigDecimal price,
+            String status
+    ) throws SQLException {
+        Listing listing = new Listing(
+                0,
+                testItemID,
+                6,
+                listingType,
+                price,
+                status
+        );
+
+        listingDAO.addListing(listing);
+        return listing;
     }
     
 }
